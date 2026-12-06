@@ -1,0 +1,730 @@
+[
+  {
+    "id": "460c5265732bd466",
+    "type": "tab",
+    "label": "Gut Precision Medicine",
+    "disabled": false,
+    "info": "HMP2 CSV dedup aligned flow"
+  },
+  {
+    "id": "1ea279b296144a51",
+    "type": "comment",
+    "z": "460c5265732bd466",
+    "name": "Application Layer",
+    "info": "HTML UI + HTTP API",
+    "x": 160,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "c187e6695e744074",
+    "type": "comment",
+    "z": "460c5265732bd466",
+    "name": "Data Layer + Analysis Layer",
+    "info": "MySQL query + rule-based analytics",
+    "x": 200,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "3b50228c13941f2c",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET /gut",
+    "url": "/gut2",
+    "method": "get",
+    "upload": false,
+    "skipBodyParsing": false,
+    "swaggerDoc": "",
+    "x": 110,
+    "y": 80,
+    "wires": [
+      [
+        "8f6b2154b3a3660c"
+      ]
+    ]
+  },
+  {
+    "id": "8f6b2154b3a3660c",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "設定 HTML Header",
+    "func": "msg.headers = { \"Content-Type\": \"text/html; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 310,
+    "y": 80,
+    "wires": [
+      [
+        "b6bde601abc2fbe9"
+      ]
+    ]
+  },
+  {
+    "id": "b6bde601abc2fbe9",
+    "type": "template",
+    "z": "460c5265732bd466",
+    "name": "HTML 首頁",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "html",
+    "syntax": "mustache",
+    "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>腸道菌相精準醫療系統 - Ultra Edition (Bio-Cube)</title>\n\n  <!-- Fonts -->\n  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n  <link\n    href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Space+Mono:wght@400;700&family=Unbounded:wght@400;900&display=swap\"\n    rel=\"stylesheet\">\n\n  <!-- Tailwind for Layout & Utils -->\n  <script src=\"https://cdn.tailwindcss.com\"></script>\n  <script>\n    tailwind.config = {\n      theme: {\n        extend: {\n          fontFamily: {\n            mono: ['Space Mono', 'DFKai-SB', 'BiauKai', '標楷體', 'monospace'],\n            serif: ['Cormorant Garamond', 'DFKai-SB', 'BiauKai', '標楷體', 'serif'],\n            brand: ['Unbounded', 'DFKai-SB', 'BiauKai', '標楷體', 'sans-serif'],\n          }\n        }\n      }\n    }\n  </script>\n\n  <style>\n    :root {\n      --cream: #f4efe6;\n      --cream-alt: #ede8df;\n      --ink: #0c0c0c;\n      --gold: #b89a5a;\n      --steel: #7a7a7a;\n      --rule: 2px solid var(--ink);\n      --rule-thick: 4px solid var(--ink);\n    }\n\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n\n    body {\n      background: var(--cream);\n      color: var(--ink);\n      height: 100vh;\n      overflow: hidden;\n      cursor: none;\n      -webkit-font-smoothing: antialiased;\n      font-family: 'Space Mono', 'DFKai-SB', 'BiauKai', '標楷體', monospace;\n    }\n\n    /* ── CURSORS ── */\n    #cursor-outer,\n    #cursor-inner {\n      position: fixed;\n      pointer-events: none;\n      z-index: 99999;\n      transform: translate(-50%, -50%);\n    }\n\n    #cursor-outer {\n      width: 48px;\n      height: 48px;\n      border: 2px solid var(--ink);\n      border-radius: 50%;\n      transition: width 0.2s, height 0.2s, background 0.2s;\n      mix-blend-mode: multiply;\n    }\n\n    #cursor-inner {\n      width: 6px;\n      height: 6px;\n      background: var(--ink);\n      border-radius: 50%;\n    }\n\n    /* ── RIPPLE ── */\n    @keyframes ripple-out {\n      0% {\n        transform: translate(-50%, -50%) scale(1);\n        opacity: 0.8;\n        border-width: 4px;\n      }\n\n      100% {\n        transform: translate(-50%, -50%) scale(5);\n        opacity: 0;\n        border-width: 1px;\n      }\n    }\n\n    .click-ripple {\n      position: fixed;\n      pointer-events: none;\n      z-index: 99998;\n      border: 2px solid var(--gold);\n      border-radius: 50%;\n      transform: translate(-50%, -50%);\n      animation: ripple-out 0.6s cubic-bezier(0, 0, 0.2, 1) forwards;\n    }\n\n    body.cursor-hover #cursor-outer {\n      width: 80px;\n      height: 80px;\n      background: rgba(184, 154, 90, 0.1);\n      border-color: var(--gold);\n    }\n\n    /* ── GRAIN ── */\n    body::after {\n      content: \"\";\n      position: fixed;\n      inset: 0;\n      background-image: url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E\");\n      pointer-events: none;\n      z-index: 9998;\n    }\n\n    /* ══ LAYOUT ══ */\n    .shell {\n      display: grid;\n      width: 100vw;\n      height: 100vh;\n      grid-template-columns: 400px 1fr 450px;\n      grid-template-rows: 100px 1fr 60px;\n      border: var(--rule-thick);\n      overflow: hidden;\n    }\n\n    .border-rule {\n      border: var(--rule);\n    }\n\n    .border-rule-thick {\n      border: var(--rule-thick);\n    }\n\n    .border-b-rule {\n      border-bottom: var(--rule);\n    }\n\n    .border-r-rule {\n      border-right: var(--rule);\n    }\n\n    .border-l-rule {\n      border-left: var(--rule);\n    }\n\n    .border-t-rule {\n      border-top: var(--rule);\n    }\n\n    .masthead {\n      grid-column: 1 / -1;\n      grid-row: 1;\n      display: grid;\n      grid-template-columns: 400px 1fr 450px;\n      border-bottom: var(--rule-thick);\n      z-index: 10;\n    }\n\n    .sidebar-left {\n      grid-column: 1;\n      grid-row: 2 / 4;\n      border-right: var(--rule-thick);\n      display: flex;\n      flex-direction: column;\n      z-index: 10;\n      overflow: hidden;\n    }\n\n    .main-stage {\n      grid-column: 2;\n      grid-row: 2;\n      position: relative;\n      overflow-y: auto;\n      padding: 3rem;\n      scrollbar-width: none;\n    }\n\n    .main-stage::-webkit-scrollbar {\n      display: none;\n    }\n\n    .panel-right {\n      grid-column: 3;\n      grid-row: 2 / 4;\n      border-left: var(--rule-thick);\n      display: flex;\n      flex-direction: column;\n      overflow: hidden;\n    }\n\n    .footer-strip {\n      grid-column: 2;\n      grid-row: 3;\n      border-top: var(--rule-thick);\n      display: flex;\n      align-items: center;\n      padding: 0 30px;\n    }\n\n    /* ── UI ELEMENTS ── */\n    .metric-bar-bg {\n      height: 2px;\n      background: var(--steel);\n      opacity: 0.2;\n      width: 100%;\n      position: relative;\n    }\n\n    .metric-bar-fill {\n      height: 4px;\n      background: var(--ink);\n      position: absolute;\n      top: -1px;\n      left: 0;\n      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);\n    }\n\n    .nav-item {\n      font-family: 'Space Mono', 'DFKai-SB', 'BiauKai', '標楷體', monospace;\n      font-size: 18px;\n      letter-spacing: 0.15em;\n      text-transform: uppercase;\n      color: var(--steel);\n      cursor: none;\n      transition: color 0.3s;\n    }\n\n    .nav-item.active {\n      color: var(--ink);\n      border-bottom: 4px solid var(--gold);\n    }\n\n    select,\n    input {\n      background: transparent;\n      border: 2px solid var(--ink);\n      padding: 8px 16px;\n      font-family: 'Space Mono', 'DFKai-SB', 'BiauKai', '標楷體', monospace;\n      font-size: 18px;\n      outline: none;\n    }\n\n    .custom-scrollbar::-webkit-scrollbar {\n      width: 8px;\n    }\n\n    .custom-scrollbar::-webkit-scrollbar-track {\n      background: var(--cream);\n    }\n\n    .custom-scrollbar::-webkit-scrollbar-thumb {\n      background: var(--ink);\n    }\n\n    /* Cube Container */\n    #cube-container {\n      width: 100px;\n      height: 60px;\n      position: relative;\n      margin-left: 1rem;\n    }\n\n    #cube-container canvas {\n      position: absolute;\n      top: 50%;\n      left: 50%;\n      transform: translate(-50%, -50%);\n    }\n\n    @media (max-width: 1280px) {\n      .shell {\n        grid-template-columns: 320px 1fr 380px;\n      }\n\n      .masthead {\n        grid-template-columns: 320px 1fr 380px;\n      }\n    }\n  </style>\n</head>\n\n<body>\n  <div id=\"cursor-outer\"></div>\n  <div id=\"cursor-inner\"></div>\n\n  <div class=\"shell\">\n    <!-- MASTHEAD -->\n    <header class=\"masthead\">\n      <div class=\"flex items-center px-10 border-r-rule-thick\">\n        <span class=\"font-brand text-2xl font-black tracking-widest\">GUT</span>\n        <!-- CUBE INSTEAD OF V2.0 -->\n        <div id=\"cube-container\"></div>\n      </div>\n      <div class=\"flex items-center px-12 gap-12 text-center\">\n        <span class=\"nav-item active h-full flex items-center px-4\" data-tab=\"overview\">狀態總覽 Overview</span>\n        <span class=\"nav-item h-full flex items-center px-4\" data-tab=\"analysis\">深度分析 Analysis</span>\n        <span class=\"nav-item h-full flex items-center px-4\" data-tab=\"intervention\">情境模擬 Simulations</span>\n      </div>\n      <div class=\"border-l-rule-thick flex items-center justify-between px-10\">\n        <span class=\"font-mono text-xs uppercase tracking-widest bg-black text-white px-4 py-2 font-bold\">系統連線 System Live</span>\n        <span id=\"systemTime\" class=\"font-mono text-lg font-bold ml-4\">12:00:00</span>\n      </div>\n    </header>\n\n    <!-- SIDEBAR LEFT -->\n    <aside class=\"sidebar-left\">\n      <div class=\"p-10 border-b-rule\">\n        <div class=\"font-mono text-xs uppercase tracking-[0.3em] text-gray-500 mb-4 font-bold\">患者代碼 Participant ID</div>\n        <div id=\"participantCode\" class=\"font-serif text-8xl font-black leading-none mb-4\">-</div>\n        <div id=\"participantMeta\" class=\"font-mono text-sm opacity-60 uppercase tracking-widest\">-</div>\n      </div>\n\n      <div class=\"p-10 border-b-rule flex flex-col gap-12\">\n        <div>\n          <div class=\"font-mono text-sm uppercase tracking-[0.3em] text-gray-500 mb-6 flex justify-between font-bold\">\n            <span>IBD 規則分數 Demo Score</span>\n            <span id=\"riskScore\" class=\"font-bold text-black text-2xl\">-</span>\n          </div>\n          <div class=\"metric-bar-bg\">\n            <div id=\"riskBar\" class=\"metric-bar-fill\" style=\"width: 0%\"></div>\n          </div>\n          <div id=\"riskLevel\" class=\"font-mono text-xs uppercase tracking-widest mt-4 text-right font-bold text-gold\">-\n          </div>\n        </div>\n\n        <div>\n          <div class=\"font-mono text-sm uppercase tracking-[0.3em] text-gray-500 mb-4 font-bold\">最新樣本週次 Latest Sample\n          </div>\n          <div id=\"latestSample\" class=\"font-serif text-6xl font-bold\">W-</div>\n          <div id=\"latestExternalId\" class=\"font-mono text-sm opacity-50 mt-2 tracking-tighter\">-</div>\n        </div>\n      </div>\n\n      <div class=\"flex-1 overflow-hidden flex flex-col p-10\">\n        <div class=\"font-mono text-xs uppercase tracking-[0.3em] text-gray-500 mb-6 italic font-bold\">快速控制 Quick\n          Controls</div>\n        <div class=\"flex flex-col gap-6\">\n          <select id=\"participantSelect\" class=\"w-full text-xl\"></select>\n          <div class=\"grid grid-cols-1 gap-4\">\n            <button id=\"loadBtn\" class=\"border-rule px-4 py-6 font-mono text-lg uppercase bg-black text-white hover:bg-gold transition-all font-bold\">載入數據 Reload Data</button>\n            <button id=\"reportBtn\" class=\"border-rule px-4 py-6 font-mono text-lg uppercase hover:bg-black hover:text-white transition-all font-bold\">開啟報告 Open Report</button>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"border-t-rule flex\">\n        <div\n          class=\"flex-1 h-20 flex items-center justify-center border-r-rule hover:bg-black hover:text-white cursor-none text-2xl font-bold\">\n          ← 上一筆</div>\n        <div\n          class=\"flex-1 h-20 flex items-center justify-center hover:bg-black hover:text-white cursor-none text-2xl font-bold\">\n          下一筆 →</div>\n      </div>\n    </aside>\n\n    <!-- MAIN STAGE -->\n    <main class=\"main-stage\">\n      <div id=\"panel-overview\" class=\"tab-panel\">\n        <div class=\"grid grid-cols-1 gap-20\">\n          <section>\n            <div class=\"flex items-center gap-6 mb-12\">\n              <h2 class=\"font-brand text-2xl font-black tracking-widest uppercase\">生物指標儀表板 Biomarker Dashboard</h2>\n              <div class=\"flex-1 h-1 bg-black opacity-10\"></div>\n            </div>\n            <div id=\"metricList\" class=\"grid grid-cols-1 md:grid-cols-2 gap-x-24 gap-y-16\">\n              <!-- JS Injected -->\n            </div>\n          </section>\n\n          <section>\n            <div class=\"flex items-center gap-6 mb-12\">\n              <h2 class=\"font-brand text-2xl font-black tracking-widest uppercase\">時序追蹤分析 Longitudinal Tracking</h2>\n              <div class=\"flex-1 h-1 bg-black opacity-10\"></div>\n            </div>\n            <div class=\"border-rule-thick overflow-hidden\">\n              <table class=\"w-full text-left font-mono text-lg uppercase tracking-wider\">\n                <thead class=\"bg-black text-white font-bold\">\n                  <tr>\n                    <th class=\"p-6\">週次 Week</th>\n                    <th class=\"p-6\">樣本編號 Ext.ID</th>\n                    <th class=\"p-6\">鈣衛蛋白 Fecalcal</th>\n                    <th class=\"p-6\">示意分數 Score</th>\n                  </tr>\n                </thead>\n                <tbody id=\"timelineTable\" class=\"divide-y-2 border-rule bg-white/20\">\n                  <!-- JS Injected -->\n                </tbody>\n              </table>\n            </div>\n          </section>\n        </div>\n      </div>\n\n      <div id=\"panel-analysis\" class=\"tab-panel hidden\">\n        <div class=\"grid grid-cols-1 gap-20\">\n          <section>\n            <h2\n              class=\"font-brand text-2xl font-black tracking-widest uppercase mb-10 italic underline underline-offset-[12px]\">\n              豐度分佈剖面 Top Abundance Profiles</h2>\n            <div class=\"border-rule-thick bg-white/20\">\n              <table class=\"w-full text-left font-mono text-xl\">\n                <tbody id=\"speciesTable\" class=\"divide-y-2 border-rule\">\n                  <!-- JS Injected -->\n                </tbody>\n              </table>\n            </div>\n          </section>\n          <section>\n            <h2 class=\"font-brand text-2xl font-black tracking-widest uppercase mb-10\">患者 vs 健康群體均值 Patient vs\n              Population Mean</h2>\n            <div class=\"border-rule-thick bg-white/20\">\n              <table class=\"w-full text-left font-mono text-lg\">\n                <thead class=\"bg-gray-200 border-b-rule font-bold\">\n                  <tr>\n                    <th class=\"p-6\">指標 Metric</th>\n                    <th class=\"p-6\">患者 Patient</th>\n                    <th class=\"p-6\">群體均值 Mean</th>\n                    <th class=\"p-6\">差值 Delta</th>\n                  </tr>\n                </thead>\n                <tbody id=\"compareTable\" class=\"divide-y-2 border-rule\">\n                  <!-- JS Injected -->\n                </tbody>\n              </table>\n            </div>\n          </section>\n        </div>\n      </div>\n\n      <div id=\"panel-intervention\" class=\"tab-panel hidden\">\n        <div class=\"grid grid-cols-1 gap-20\">\n          <section class=\"border-rule-thick p-12 bg-white/40\">\n            <div class=\"font-mono text-xs uppercase tracking-[0.5em] mb-6 text-gold-600 font-black\">AI 臨床診斷引擎 AI\n              Diagnosis Engine</div>\n            <div id=\"interventionStatus\" class=\"font-serif text-7xl font-black mb-8 italic leading-tight\">-</div>\n            <p id=\"interventionReason\" class=\"font-serif text-3xl leading-relaxed opacity-80 mb-12\">-</p>\n            <div class=\"grid grid-cols-1 md:grid-cols-4 gap-12 pt-12 border-t-2 border-black/20\">\n              <div>\n                <div class=\"font-mono text-xs uppercase opacity-50 mb-2 font-bold\">處置方案 Protocol</div>\n                <div id=\"interventionAction\" class=\"font-serif text-3xl font-bold\">-</div>\n              </div>\n              <div>\n                <div class=\"font-mono text-xs uppercase opacity-50 mb-2 font-bold\">纖維建議 Fiber</div>\n                <div id=\"targetFiber\" class=\"font-serif text-3xl font-bold\">-</div>\n              </div>\n              <div>\n                <div class=\"font-mono text-xs uppercase opacity-50 mb-2 font-bold\">蛋白建議 Protein</div>\n                <div id=\"targetProtein\" class=\"font-serif text-3xl font-bold\">-</div>\n              </div>\n              <div>\n                <div class=\"font-mono text-xs uppercase opacity-50 mb-2 font-bold\">脂肪建議 Fat</div>\n                <div id=\"targetFat\" class=\"font-serif text-3xl font-bold\">-</div>\n              </div>\n            </div>\n          </section>\n\n          <section class=\"grid grid-cols-1 lg:grid-cols-12 gap-16\">\n            <div class=\"lg:col-span-5\">\n              <h3 class=\"font-brand text-xl font-black mb-10\">飲食干預模擬器 Simulation Control</h3>\n              <div class=\"space-y-12\">\n                <div class=\"flex flex-col gap-6\">\n                  <div class=\"flex justify-between font-mono text-lg uppercase font-bold\">\n                    <label>膳食纖維 Fiber</label><span id=\"fiberVal\">60</span></div>\n                  <input id=\"fiber\" type=\"range\" min=\"0\" max=\"100\" value=\"60\" class=\"w-full h-4 accent-black\">\n                </div>\n                <div class=\"flex flex-col gap-6\">\n                  <div class=\"flex justify-between font-mono text-lg uppercase font-bold\">\n                    <label>蛋白質 Protein</label><span id=\"proteinVal\">22</span></div>\n                  <input id=\"protein\" type=\"range\" min=\"0\" max=\"100\" value=\"22\" class=\"w-full h-4 accent-black\">\n                </div>\n                <div class=\"flex flex-col gap-6\">\n                  <div class=\"flex justify-between font-mono text-lg uppercase font-bold\">\n                    <label>脂肪 Fat</label><span id=\"fatVal\">18</span></div>\n                  <input id=\"fat\" type=\"range\" min=\"0\" max=\"100\" value=\"18\" class=\"w-full h-4 accent-black\">\n                </div>\n                <button id=\"simBtn\" class=\"w-full bg-black text-white py-8 font-mono text-xl font-bold uppercase tracking-widest hover:bg-gold transition-all\">執行情境模擬 Run Simulation</button>\n              </div>\n            </div>\n            <div class=\"lg:col-span-7\">\n              <div id=\"dietSummary\"\n                class=\"border-rule-thick p-10 mb-10 font-serif text-4xl font-bold italic bg-white/20\">等待模擬結果...</div>\n              <div id=\"dietAdvice\"\n                class=\"font-serif text-2xl leading-relaxed whitespace-pre-wrap opacity-80 px-6 border-l-8 border-gold\">\n                尚未執行情境模擬。</div>\n            </div>\n          </section>\n        </div>\n      </div>\n    </main>\n\n    <!-- RIGHT PANEL -->\n    <aside class=\"panel-right\">\n      <div class=\"p-10 border-b-rule\">\n        <div class=\"flex items-center gap-6 mb-6\">\n          <div class=\"w-20 h-1 bg-gold\"></div>\n          <span class=\"font-mono text-xs uppercase tracking-[0.5em] font-bold text-gray-400\">Decision Support</span>\n        </div>\n        <h2 class=\"font-serif text-6xl font-black leading-[0.9] italic mb-6\">示意<em>規則分析</em></h2>\n        <div class=\"font-mono text-xs uppercase tracking-widest opacity-40\">COURSE DEMO · SYNTHETIC DATA</div>\n      </div>\n\n      <div class=\"bg-cream-alt px-10 py-5 border-b-rule flex items-center justify-between\">\n        <span class=\"font-mono text-xs uppercase tracking-[0.4em] font-black\">觀察紀錄 Observation Log</span>\n        <span class=\"text-gold text-2xl\">✦</span>\n      </div>\n\n      <div id=\"inspoArea\" class=\"flex-1 overflow-y-auto custom-scrollbar\">\n        <!-- JS Injected -->\n      </div>\n\n      <div class=\"bg-black p-10 flex flex-col gap-4\">\n        <div class=\"flex items-center justify-between\">\n          <span class=\"font-mono text-xs uppercase text-white tracking-[0.4em]\">資料模式 Data Mode</span>\n          <span class=\"font-serif italic text-gold text-2xl\">示範</span>\n        </div>\n        <div class=\"metric-bar-bg bg-white/20\">\n          <div class=\"metric-bar-fill bg-gold h-1\" style=\"width: 0%\"></div>\n        </div>\n      </div>\n    </aside>\n\n    <!-- FOOTER STRIP -->\n    <footer class=\"footer-strip flex justify-between font-mono text-sm uppercase font-bold opacity-30 tracking-widest\">\n      <div>課程展示 · 分數為規則輸出</div>\n      <div class=\"flex gap-12\">\n        <span>延遲 Latency: <span class=\"text-black\">24ms</span></span>\n        <span>精度 Precision: <span class=\"text-black\">Level Alpha</span></span>\n        <span id=\"currentDate\">2026.03.29</span>\n      </div>\n    </footer>\n  </div>\n\n  <!-- Three.js Integration -->\n  <script type=\"importmap\">\n    {\n      \"imports\": {\n        \"three\": \"https://unpkg.com/three@0.160.0/build/three.module.js\"\n      }\n    }\n  </script>\n  <script type=\"module\">\n    import * as THREE from 'three';\n\n    class Hypercube {\n      constructor(container) {\n        this.container = container;\n        this.scene = new THREE.Scene();\n        this.camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);\n        this.camera.position.set(0, 0, 4);\n        \n        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });\n        this.renderer.setPixelRatio(window.devicePixelRatio);\n        this.renderer.setSize(container.clientWidth, container.clientHeight);\n        container.appendChild(this.renderer.domElement);\n\n        this.duration = 16000;\n        this.foreground = 0xb89a5a; // Gold color to match theme\n      }\n\n      init() {\n        const particlesPerEdge = 150;\n        const sizeOut = 1.2;\n        const sizeIn = 0.6;\n        const cubeEdges = [\n          [0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]\n        ];\n        const unitCorners = [];\n        for (let x = -1; x <= 1; x += 2) {\n          for (let y = -1; y <= 1; y += 2) {\n            for (let z = -1; z <= 1; z += 2) {\n              unitCorners.push(new THREE.Vector3(x, y, z));\n            }\n          }\n        }\n\n        const totalParticles = (cubeEdges.length) * particlesPerEdge;\n        const posStart = new Float32Array(totalParticles * 3);\n        const posEnd = new Float32Array(totalParticles * 3);\n        const offsets = new Float32Array(totalParticles);\n        \n        let pIdx = 0;\n        cubeEdges.forEach((edge) => {\n          const vA = unitCorners[edge[0]];\n          const vB = unitCorners[edge[1]];\n          for (let p = 0; p < particlesPerEdge; p++) {\n            const t = p / particlesPerEdge;\n            const edgePoint = new THREE.Vector3().lerpVectors(vA, vB, t);\n            const inward = pIdx % 2 === 0;\n            const start = edgePoint.clone().multiplyScalar(sizeOut);\n            const end = edgePoint.clone().multiplyScalar(sizeIn);\n            \n            const idx = pIdx * 3;\n            posStart[idx] = inward ? start.x : end.x;\n            posStart[idx+1] = inward ? start.y : end.y;\n            posStart[idx+2] = inward ? start.z : end.z;\n            posEnd[idx] = inward ? end.x : start.x;\n            posEnd[idx+1] = inward ? end.y : start.y;\n            posEnd[idx+2] = inward ? end.z : start.z;\n            offsets[pIdx] = Math.random();\n            pIdx++;\n          }\n        });\n\n        const geo = new THREE.BufferGeometry();\n        geo.setAttribute(\"position\", new THREE.BufferAttribute(posStart, 3));\n        geo.setAttribute(\"targetPos\", new THREE.BufferAttribute(posEnd, 3));\n        geo.setAttribute(\"offset\", new THREE.BufferAttribute(offsets, 1));\n\n        this.mat = new THREE.ShaderMaterial({\n          uniforms: {\n            uTime: { value: 0 },\n            uColor: { value: new THREE.Color(this.foreground) },\n            uResolution: { value: this.container.clientHeight * window.devicePixelRatio }\n          },\n          vertexShader: `\n            uniform float uTime;\n            uniform float uResolution;\n            attribute vec3 targetPos;\n            attribute float offset;\n            void main() {\n              float raw = mod(uTime * 0.5 + offset, 2.0);\n              float leg = raw < 1.0 ? raw : 2.0 - raw; // Simplified ease\n              float easedProgress = smoothstep(0.0, 1.0, leg);\n              vec3 currentPos = mix(position, targetPos, easedProgress);\n              vec4 mvPosition = modelViewMatrix * vec4(currentPos, 1.0);\n              gl_PointSize = (uResolution / 40.0) * (1.0 / -mvPosition.z);\n              gl_Position = projectionMatrix * mvPosition;\n            }\n          `,\n          fragmentShader: `\n            uniform vec3 uColor;\n            void main() {\n              if (length(gl_PointCoord - vec2(0.5)) > 0.5) discard;\n              gl_FragColor = vec4(uColor, 1.0);\n            }\n          `,\n          transparent: true,\n          blending: THREE.AdditiveBlending,\n          depthWrite: false\n        });\n\n        this.tesseract = new THREE.Points(geo, this.mat);\n        this.scene.add(this.tesseract);\n        \n        const anim = (time) => {\n          this.tesseract.rotation.y = time / 4000;\n          this.tesseract.rotation.x = time / 8000;\n          this.mat.uniforms.uTime.value = time / 1000;\n          this.renderer.render(this.scene, this.camera);\n          requestAnimationFrame(anim);\n        };\n        requestAnimationFrame(anim);\n      }\n    }\n\n    const container = document.getElementById('cube-container');\n    if(container) {\n      const cube = new Hypercube(container);\n      cube.init();\n    }\n  </script>\n\n  <!-- JS Logic -->\n  <script>\n    // --- UTILS ---\n    const pct = (v, max=60) => Math.max(0, Math.min(100, (Number(v)||0) / max * 100));\n    const fmt = (n, d=2) => Number.isFinite(Number(n)) ? Number(n).toFixed(d) : '-';\n    async function fetchJson(url) {\n      const res = await fetch(url);\n      if(!res.ok) throw new Error(`API Err: ${res.status}`);\n      return await res.json();\n    }\n\n    // --- INSTANT CURSOR & RIPPLE ---\n    const cOuter = document.getElementById('cursor-outer');\n    const cInner = document.getElementById('cursor-inner');\n\n    document.addEventListener('mousemove', (e) => {\n      const { clientX: x, clientY: y } = e;\n      cInner.style.left = x + \"px\"; cInner.style.top = y + \"px\";\n      cOuter.style.left = x + \"px\"; cOuter.style.top = y + \"px\";\n    });\n\n    document.addEventListener('mousedown', (e) => {\n      const ripple = document.createElement('div');\n      ripple.className = 'click-ripple';\n      ripple.style.left = e.clientX + 'px'; ripple.style.top = e.clientY + 'px';\n      ripple.style.width = '40px'; ripple.style.height = '40px';\n      document.body.appendChild(ripple);\n      setTimeout(() => ripple.remove(), 600);\n    });\n\n    const addHover = () => document.body.classList.add('cursor-hover');\n    const removeHover = () => document.body.classList.remove('cursor-hover');\n    const updateHovers = () => {\n      document.querySelectorAll('button, select, input, .nav-item, a, .hover-trigger').forEach(el => {\n        el.onmouseenter = addHover; el.onmouseleave = removeHover;\n      });\n    };\n\n    // --- LOGIC ---\n    const TabController = {\n      init() {\n        const btns = document.querySelectorAll('.nav-item');\n        btns.forEach(btn => {\n          btn.onclick = () => {\n            btns.forEach(b => b.classList.remove('active'));\n            btn.classList.add('active');\n            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));\n            document.getElementById(`panel-${btn.dataset.tab}`).classList.remove('hidden');\n          };\n        });\n      }\n    };\n\n    async function loadAll() {\n      const pid = document.getElementById('participantSelect').value;\n      if(!pid) return;\n\n      try {\n        const [summary, timeline, compare, species, intervention] = await Promise.all([\n          fetchJson(`/api/participant/${pid}/summary`),\n          fetchJson(`/api/participant/${pid}/timeline`),\n          fetchJson(`/api/participant/${pid}/compare`),\n          fetchJson(`/api/participant/${pid}/species`).catch(() => null),\n          fetchJson(`/api/participant/${pid}/intervention`).catch(() => null)\n        ]);\n\n        document.getElementById('participantCode').textContent = summary.participant_id;\n        document.getElementById('participantMeta').textContent = `${summary.diagnosis} // ${summary.cohort}`;\n        document.getElementById('riskScore').textContent = `${summary.risk_score}/100`;\n        document.getElementById('riskBar').style.width = `${summary.risk_score}%`;\n        document.getElementById('riskLevel').textContent = summary.risk_level;\n        document.getElementById('latestSample').textContent = `W${summary.week_num}`;\n        document.getElementById('latestExternalId').textContent = summary.external_id;\n\n        const metrics = [\n          ['B. vulgatus', summary.bacteroides_vulgatus, 60],\n          ['F. prausnitzii', summary.faecalibacterium_prausnitzii, 40],\n          ['E. coli', summary.escherichia_coli, 15],\n          ['R. gnavus', summary.ruminococcus_gnavus, 8],\n          ['A. muciniphila', summary.akkermansia_muciniphila, 10],\n          ['Fecalcal', summary.fecalcal, 400]\n        ];\n        document.getElementById('metricList').innerHTML = metrics.map(([lbl, val, max]) => `\n          <div class=\"flex flex-col gap-6\">\n            <div class=\"flex justify-between items-end\">\n              <span class=\"font-mono text-lg uppercase font-black tracking-tighter text-gray-600\">${lbl}</span>\n              <span class=\"font-serif italic text-4xl font-black\">${fmt(val, 4)}</span>\n            </div>\n            <div class=\"metric-bar-bg\"><div class=\"metric-bar-fill bg-black h-2\" style=\"width: ${pct(val, max)}%\"></div></div>\n          </div>\n        `).join('');\n\n        document.getElementById('timelineTable').innerHTML = timeline.rows.map(r => `\n          <tr class=\"hover:bg-cream-alt transition-colors\">\n            <td class=\"p-6 font-bold\">W${r.week_num}</td><td class=\"p-6 opacity-40\">${r.external_id}</td>\n            <td class=\"p-6\">${fmt(r.fecalcal, 1)}</td><td class=\"p-6 font-black text-2xl\">${r.risk_score}/100</td>\n          </tr>\n        `).join('');\n\n        if(species) {\n          document.getElementById('speciesTable').innerHTML = species.top_species.slice(0, 8).map(r => `\n            <tr><td class=\"p-6 opacity-20 font-black\">${String(r.rank).padStart(2,'0')}</td><td class=\"p-6 font-serif italic text-2xl font-semibold\">${r.taxa_name}</td><td class=\"p-6 text-right font-mono font-bold\">${fmt(r.abundance, 5)}</td></tr>\n          `).join('');\n        }\n        \n        document.getElementById('compareTable').innerHTML = compare.rows.map(r => `\n          <tr class=\"hover:bg-cream-alt transition-colors\"><td class=\"p-6 font-bold\">${r.metric}</td><td class=\"p-6\">${fmt(r.patient, 4)}</td><td class=\"p-6 opacity-40\">${fmt(r.healthy_avg, 4)}</td><td class=\"p-6 font-black ${r.delta > 0 ? 'text-red-500' : 'text-green-600'}\">${fmt(r.delta, 4)}</td></tr>\n        `).join('');\n\n        if(intervention) {\n          document.getElementById('interventionStatus').textContent = intervention.message || '檢測正常 Detection Normal';\n          document.getElementById('interventionReason').textContent = intervention.alert?.reason || '目前生物指標穩定，暫不需立即干預。 No immediate intervention required.';\n          document.getElementById('interventionAction').textContent = intervention.action;\n          document.getElementById('targetFiber').textContent = intervention.suggested_nutrients?.fiber || '-';\n          document.getElementById('targetProtein').textContent = intervention.suggested_nutrients?.protein || '-';\n          document.getElementById('targetFat').textContent = intervention.suggested_nutrients?.fat || '-';\n        }\n\n        const notes = [\n          { label: \"規則觀察 Rule-based Observation\", text: summary.association_text, attr: `關聯分數 Association Score: ${summary.association_score}` },\n          { label: \"穩定性分析 Stability Analysis\", text: \"腸道微生物群落的縱向穩定性顯示出與近期代謝輸入相關的特徵性偏移。\", attr: \"v2.4 引擎運算中\" },\n          { label: \"系統告警 System Alert\", text: summary.alert.message, attr: `告警優先級 Alert Priority: ${summary.alert.level.toUpperCase()}` }\n        ];\n        document.getElementById('inspoArea').innerHTML = notes.map((n, i) => `\n          <div class=\"p-12 border-b-2 border-black/10 hover:bg-cream-alt transition-colors\">\n            <div class=\"font-mono text-xs text-gold uppercase tracking-[0.3em] mb-6 font-black font-bold\">0${i+1} // ${n.label}</div>\n            <div class=\"font-serif text-3xl leading-relaxed italic font-medium mb-6\">${n.text}</div>\n            <div class=\"font-mono text-xs opacity-40 uppercase tracking-widest font-bold\">${n.attr}</div>\n          </div>\n        `).join('');\n\n        updateHovers();\n      } catch (err) { console.error(err); }\n    }\n\n    // --- INIT ---\n    (async () => {\n      TabController.init();\n      setInterval(() => {\n        const d = new Date();\n        document.getElementById('systemTime').textContent = d.toTimeString().split(' ')[0];\n      }, 1000);\n\n      const parts = await fetchJson('/api/participants');\n      const sel = document.getElementById('participantSelect');\n      sel.innerHTML = parts.rows.map(r => `<option value=\"${r.participant_id}\">${r.participant_id} [${r.diagnosis}]</option>`).join('');\n      \n      const ranges = ['fiber', 'protein', 'fat'];\n      ranges.forEach(id => {\n        document.getElementById(id).oninput = (e) => document.getElementById(`${id}Val`).textContent = e.target.value;\n      });\n\n      document.getElementById('loadBtn').onclick = loadAll;\n      document.getElementById('reportBtn').onclick = () => window.open(`/api/participant/${sel.value}/report`, '_blank');\n      document.getElementById('simBtn').onclick = async () => {\n         const pid = sel.value;\n         const res = await fetchJson(`/api/participant/${pid}/diet?fiber=${document.getElementById('fiber').value}&protein=${document.getElementById('protein').value}&fat=${document.getElementById('fat').value}`);\n         document.getElementById('dietSummary').textContent = `模擬分數：${res.before_risk}/100 → ${res.after_risk}/100`;\n         document.getElementById('dietAdvice').textContent = res.advice;\n      };\n\n      loadAll();\n      updateHovers();\n    })();\n  </script>\n</body>\n\n</html>",
+    "output": "str",
+    "x": 520,
+    "y": 80,
+    "wires": [
+      [
+        "0badafb8c67d5df2"
+      ]
+    ]
+  },
+  {
+    "id": "0badafb8c67d5df2",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 HTML",
+    "statusCode": "",
+    "headers": {},
+    "x": 720,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "2b86929326e1a6cf",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET participants",
+    "url": "/api/participants",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 120,
+    "y": 180,
+    "wires": [
+      [
+        "4832d2a9d278e261"
+      ]
+    ]
+  },
+  {
+    "id": "4832d2a9d278e261",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 participants SQL",
+    "func": "msg.topic = `\nSELECT\n  p.participant_id,\n  p.diagnosis,\n  p.cohort,\n  COUNT(s.sample_id) AS sample_count,\n  MAX(s.week_num) AS latest_week\nFROM participants p\nLEFT JOIN samples s ON s.participant_id = p.participant_id\nGROUP BY p.participant_id, p.diagnosis, p.cohort\nORDER BY FIELD(p.cohort, 'IBD', 'Healthy'), p.participant_id;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 180,
+    "wires": [
+      [
+        "ccad1e5734d05f1b"
+      ]
+    ]
+  },
+  {
+    "id": "ccad1e5734d05f1b",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL participants",
+    "x": 560,
+    "y": 180,
+    "wires": [
+      [
+        "cb19bf9a65bf9378"
+      ]
+    ]
+  },
+  {
+    "id": "cb19bf9a65bf9378",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 participants JSON",
+    "func": "msg.payload = { rows: Array.isArray(msg.payload) ? msg.payload : [] };\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 180,
+    "wires": [
+      [
+        "5ef3a4ef2ccaba80"
+      ]
+    ]
+  },
+  {
+    "id": "5ef3a4ef2ccaba80",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 participants",
+    "statusCode": "",
+    "headers": {},
+    "x": 1030,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "1346030d98a34125",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET summary",
+    "url": "/api/participant/:participantId/summary",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 240,
+    "wires": [
+      [
+        "31c7a78c58db8914"
+      ]
+    ]
+  },
+  {
+    "id": "31c7a78c58db8914",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 summary SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nmsg.participantId = participantId;\nmsg.topic = `\nSELECT\n  p.participant_id,\n  p.diagnosis,\n  p.cohort,\n  s.sample_id,\n  s.external_id,\n  s.week_num,\n  s.fecalcal,\n  (SELECT COUNT(*) FROM samples sx WHERE sx.participant_id = p.participant_id) AS sample_count,\n  ROUND(MAX(CASE WHEN t.taxa_name='Bacteroides vulgatus' THEN sta.abundance END), 6) AS bacteroides_vulgatus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Faecalibacterium prausnitzii' THEN sta.abundance END), 6) AS faecalibacterium_prausnitzii,\n  ROUND(MAX(CASE WHEN t.taxa_name='Escherichia coli' THEN sta.abundance END), 6) AS escherichia_coli,\n  ROUND(MAX(CASE WHEN t.taxa_name='Ruminococcus gnavus' THEN sta.abundance END), 6) AS ruminococcus_gnavus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Akkermansia muciniphila' THEN sta.abundance END), 6) AS akkermansia_muciniphila\nFROM participants p\nJOIN samples s ON s.participant_id = p.participant_id\nLEFT JOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\nLEFT JOIN taxa t ON t.taxa_id = sta.taxa_id\nWHERE p.participant_id = '${participantId}'\n  AND s.sample_id = (\n    SELECT s2.sample_id\n    FROM samples s2\n    WHERE s2.participant_id = p.participant_id\n    ORDER BY s2.week_num DESC, s2.sample_id DESC\n    LIMIT 1\n  )\nGROUP BY p.participant_id, p.diagnosis, p.cohort, s.sample_id, s.external_id, s.week_num, s.fecalcal;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 240,
+    "wires": [
+      [
+        "dd9d2c86ace0c036"
+      ]
+    ]
+  },
+  {
+    "id": "dd9d2c86ace0c036",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL summary",
+    "x": 560,
+    "y": 240,
+    "wires": [
+      [
+        "08bb3238aab3928a"
+      ]
+    ]
+  },
+  {
+    "id": "08bb3238aab3928a",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 summary JSON",
+    "func": "function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }\nconst row = Array.isArray(msg.payload) ? msg.payload[0] : null;\nif (!row) {\n    msg.statusCode = 404;\n    msg.payload = { error: \"找不到 participant 資料\" };\n    msg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n    return msg;\n}\nconst fecalcal = Number(row.fecalcal || 0);\nconst eColi = Number(row.escherichia_coli || 0);\nconst rGnavus = Number(row.ruminococcus_gnavus || 0);\nconst fPraus = Number(row.faecalibacterium_prausnitzii || 0);\nconst akk = Number(row.akkermansia_muciniphila || 0);\nconst bact = Number(row.bacteroides_vulgatus || 0);\n\nconst riskRaw =\n    0.45 * clamp(fecalcal / 300, 0, 1.3) +\n    0.25 * clamp(eColi / 10, 0, 1.2) +\n    0.10 * clamp(rGnavus / 5, 0, 1.2) +\n    0.12 * (1 - clamp(fPraus / 20, 0, 1)) +\n    0.08 * (1 - clamp(akk / 5, 0, 1));\nconst riskScore = Math.round(clamp(riskRaw * 100, 0, 100));\nlet riskLevel = \"低風險\";\nif (riskScore >= 70) riskLevel = \"高風險\";\nelse if (riskScore >= 40) riskLevel = \"中風險\";\n\nlet alertLevel = \"safe\";\nlet alertMessage = \"目前未偵測到明顯異常增生\";\nif (fecalcal >= 250 || eColi >= 10 || rGnavus >= 4) {\n    alertLevel = \"danger\";\n    alertMessage = \"紅字提醒：發炎指標或潛在風險菌種偏高，建議立即進行飲食干預與後續追蹤。\";\n} else if (fecalcal >= 100 || eColi >= 3 || rGnavus >= 1.5) {\n    alertLevel = \"warn\";\n    alertMessage = \"部分指標開始偏高，建議進行飲食干預並持續觀察。\";\n}\n\nlet suggestedNutrients = { fiber: 48, protein: 20, fat: 18 };\nif (alertLevel === \"danger\") suggestedNutrients = { fiber: 75, protein: 24, fat: 12 };\nelse if (alertLevel === \"warn\") suggestedNutrients = { fiber: 65, protein: 22, fat: 15 };\n\nconst associationScore = Math.round(clamp(\n    50 + (fPraus * 1.4) + (akk * 1.2) + (bact * 0.2) - (eColi * 1.8) - (rGnavus * 2.0) - (fecalcal * 0.08),\n    0,\n    100\n));\nlet associationText = \"菌相與臨床指標呈中等關聯\";\nif (associationScore >= 70) associationText = \"保護性菌種較佳，與較低發炎表現一致\";\nelse if (associationScore < 40) associationText = \"風險菌種與 fecalcal 偏高，顯示較強的不利關聯\";\n\nmsg.payload = {\n    participant_id: row.participant_id,\n    diagnosis: row.diagnosis,\n    cohort: row.cohort,\n    sample_count: Number(row.sample_count || 0),\n    sample_id: Number(row.sample_id),\n    external_id: row.external_id,\n    week_num: Number(row.week_num || 0),\n    fecalcal,\n    bacteroides_vulgatus: bact,\n    faecalibacterium_prausnitzii: fPraus,\n    escherichia_coli: eColi,\n    ruminococcus_gnavus: rGnavus,\n    akkermansia_muciniphila: akk,\n    risk_score: riskScore,\n    risk_level: riskLevel,\n    alert: { level: alertLevel, message: alertMessage },\n    intervention_required: alertLevel !== \"safe\",\n    suggested_nutrients: suggestedNutrients,\n    association_score: associationScore,\n    association_text: associationText\n};\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 240,
+    "wires": [
+      [
+        "7c156233ee01264d"
+      ]
+    ]
+  },
+  {
+    "id": "7c156233ee01264d",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 summary",
+    "statusCode": "",
+    "headers": {},
+    "x": 1020,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "408f71b45edbd35b",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET timeline",
+    "url": "/api/participant/:participantId/timeline",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 300,
+    "wires": [
+      [
+        "5edd751b4020fdb3"
+      ]
+    ]
+  },
+  {
+    "id": "5edd751b4020fdb3",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 timeline SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nmsg.topic = `\nSELECT\n  s.sample_id,\n  s.external_id,\n  s.week_num,\n  s.fecalcal,\n  ROUND(MAX(CASE WHEN t.taxa_name='Escherichia coli' THEN sta.abundance END), 6) AS escherichia_coli,\n  ROUND(MAX(CASE WHEN t.taxa_name='Ruminococcus gnavus' THEN sta.abundance END), 6) AS ruminococcus_gnavus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Faecalibacterium prausnitzii' THEN sta.abundance END), 6) AS faecalibacterium_prausnitzii,\n  ROUND(MAX(CASE WHEN t.taxa_name='Akkermansia muciniphila' THEN sta.abundance END), 6) AS akkermansia_muciniphila\nFROM samples s\nLEFT JOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\nLEFT JOIN taxa t ON t.taxa_id = sta.taxa_id\nWHERE s.participant_id = '${participantId}'\nGROUP BY s.sample_id, s.external_id, s.week_num, s.fecalcal\nORDER BY s.week_num ASC, s.sample_id ASC;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 300,
+    "wires": [
+      [
+        "6e76bbed0bc239cd"
+      ]
+    ]
+  },
+  {
+    "id": "6e76bbed0bc239cd",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL timeline",
+    "x": 560,
+    "y": 300,
+    "wires": [
+      [
+        "07f5a179fc2133a8"
+      ]
+    ]
+  },
+  {
+    "id": "07f5a179fc2133a8",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 timeline JSON",
+    "func": "function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nconst mapped = rows.map(row => {\n    const fecalcal = Number(row.fecalcal || 0);\n    const eColi = Number(row.escherichia_coli || 0);\n    const rGnavus = Number(row.ruminococcus_gnavus || 0);\n    const fPraus = Number(row.faecalibacterium_prausnitzii || 0);\n    const akk = Number(row.akkermansia_muciniphila || 0);\n    const riskRaw =\n        0.45 * clamp(fecalcal / 300, 0, 1.3) +\n        0.25 * clamp(eColi / 10, 0, 1.2) +\n        0.10 * clamp(rGnavus / 5, 0, 1.2) +\n        0.12 * (1 - clamp(fPraus / 20, 0, 1)) +\n        0.08 * (1 - clamp(akk / 5, 0, 1));\n    return {\n        sample_id: Number(row.sample_id),\n        external_id: row.external_id,\n        week_num: Number(row.week_num || 0),\n        fecalcal,\n        risk_score: Math.round(clamp(riskRaw * 100, 0, 100))\n    };\n});\nmsg.payload = { rows: mapped };\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 300,
+    "wires": [
+      [
+        "1d0c762a74f8d8bc"
+      ]
+    ]
+  },
+  {
+    "id": "1d0c762a74f8d8bc",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 timeline",
+    "statusCode": "",
+    "headers": {},
+    "x": 1020,
+    "y": 300,
+    "wires": []
+  },
+  {
+    "id": "eb8127e48e96c31b",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET species",
+    "url": "/api/participant/:participantId/species",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 360,
+    "wires": [
+      [
+        "9c6fdcc0b42d4f11"
+      ]
+    ]
+  },
+  {
+    "id": "9c6fdcc0b42d4f11",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 species SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nmsg.topic = `\nSELECT\n  t.taxa_name,\n  sta.abundance,\n  CASE WHEN t.taxa_name IN (\n    'Bacteroides vulgatus',\n    'Faecalibacterium prausnitzii',\n    'Escherichia coli',\n    'Ruminococcus gnavus',\n    'Akkermansia muciniphila'\n  ) THEN 1 ELSE 0 END AS is_key\nFROM samples s\nJOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\nJOIN taxa t ON t.taxa_id = sta.taxa_id\nWHERE s.participant_id = '${participantId}'\n  AND s.sample_id = (\n    SELECT s2.sample_id FROM samples s2\n    WHERE s2.participant_id = '${participantId}'\n    ORDER BY s2.week_num DESC, s2.sample_id DESC\n    LIMIT 1\n  )\nORDER BY sta.abundance DESC, t.taxa_name ASC;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 360,
+    "wires": [
+      [
+        "8a34c64c705d0e60"
+      ]
+    ]
+  },
+  {
+    "id": "8a34c64c705d0e60",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL species",
+    "x": 560,
+    "y": 360,
+    "wires": [
+      [
+        "892e1ba16b6ca2e4"
+      ]
+    ]
+  },
+  {
+    "id": "892e1ba16b6ca2e4",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 species JSON",
+    "func": "const rows = Array.isArray(msg.payload) ? msg.payload : [];\nconst keyOrder = [\n    'Bacteroides vulgatus',\n    'Faecalibacterium prausnitzii',\n    'Escherichia coli',\n    'Ruminococcus gnavus',\n    'Akkermansia muciniphila'\n];\nconst lookup = Object.fromEntries(rows.map(r => [r.taxa_name, Number(r.abundance || 0)]));\nconst topSpecies = rows.slice(0, 15).map((r, idx) => ({\n    rank: idx + 1,\n    taxa_name: r.taxa_name,\n    abundance: Number(r.abundance || 0)\n}));\nconst keySpecies = keyOrder.map((name, idx) => ({\n    rank: idx + 1,\n    taxa_name: name,\n    display_name: name,\n    abundance: Number(lookup[name] || 0)\n}));\nmsg.payload = {\n    top_species: topSpecies,\n    key_species: keySpecies,\n    has_data: rows.length > 0,\n    message: rows.length > 0 ? '查詢成功' : '此受試者最新樣本沒有可顯示的菌種資料'\n};\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 360,
+    "wires": [
+      [
+        "1fd0b6b7435b3457"
+      ]
+    ]
+  },
+  {
+    "id": "1fd0b6b7435b3457",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 species",
+    "statusCode": "",
+    "headers": {},
+    "x": 1020,
+    "y": 360,
+    "wires": []
+  },
+  {
+    "id": "59a518142ecc0a92",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET compare",
+    "url": "/api/participant/:participantId/compare",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 420,
+    "wires": [
+      [
+        "9786dbd7f33f766f"
+      ]
+    ]
+  },
+  {
+    "id": "9786dbd7f33f766f",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 compare SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nmsg.topic = `\nSELECT\n  x.participant_id,\n  x.fecalcal,\n  x.bacteroides_vulgatus,\n  x.faecalibacterium_prausnitzii,\n  x.escherichia_coli,\n  x.ruminococcus_gnavus,\n  x.akkermansia_muciniphila,\n  h.avg_fecalcal,\n  h.avg_bacteroides_vulgatus,\n  h.avg_faecalibacterium_prausnitzii,\n  h.avg_escherichia_coli,\n  h.avg_ruminococcus_gnavus,\n  h.avg_akkermansia_muciniphila\nFROM (\n  SELECT\n    p.participant_id,\n    s.fecalcal,\n    ROUND(MAX(CASE WHEN t.taxa_name='Bacteroides vulgatus' THEN sta.abundance END), 6) AS bacteroides_vulgatus,\n    ROUND(MAX(CASE WHEN t.taxa_name='Faecalibacterium prausnitzii' THEN sta.abundance END), 6) AS faecalibacterium_prausnitzii,\n    ROUND(MAX(CASE WHEN t.taxa_name='Escherichia coli' THEN sta.abundance END), 6) AS escherichia_coli,\n    ROUND(MAX(CASE WHEN t.taxa_name='Ruminococcus gnavus' THEN sta.abundance END), 6) AS ruminococcus_gnavus,\n    ROUND(MAX(CASE WHEN t.taxa_name='Akkermansia muciniphila' THEN sta.abundance END), 6) AS akkermansia_muciniphila\n  FROM participants p\n  JOIN samples s ON s.participant_id = p.participant_id\n  LEFT JOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\n  LEFT JOIN taxa t ON t.taxa_id = sta.taxa_id\n  WHERE p.participant_id = '${participantId}'\n    AND s.sample_id = (\n      SELECT s2.sample_id\n      FROM samples s2\n      WHERE s2.participant_id = p.participant_id\n      ORDER BY s2.week_num DESC, s2.sample_id DESC\n      LIMIT 1\n    )\n  GROUP BY p.participant_id, s.sample_id, s.fecalcal\n) x\nCROSS JOIN (\n  SELECT\n    ROUND(AVG(y.fecalcal), 6) AS avg_fecalcal,\n    ROUND(AVG(y.bacteroides_vulgatus), 6) AS avg_bacteroides_vulgatus,\n    ROUND(AVG(y.faecalibacterium_prausnitzii), 6) AS avg_faecalibacterium_prausnitzii,\n    ROUND(AVG(y.escherichia_coli), 6) AS avg_escherichia_coli,\n    ROUND(AVG(y.ruminococcus_gnavus), 6) AS avg_ruminococcus_gnavus,\n    ROUND(AVG(y.akkermansia_muciniphila), 6) AS avg_akkermansia_muciniphila\n  FROM (\n    SELECT\n      hp.participant_id,\n      hs.fecalcal,\n      MAX(CASE WHEN t2.taxa_name='Bacteroides vulgatus' THEN sta2.abundance END) AS bacteroides_vulgatus,\n      MAX(CASE WHEN t2.taxa_name='Faecalibacterium prausnitzii' THEN sta2.abundance END) AS faecalibacterium_prausnitzii,\n      MAX(CASE WHEN t2.taxa_name='Escherichia coli' THEN sta2.abundance END) AS escherichia_coli,\n      MAX(CASE WHEN t2.taxa_name='Ruminococcus gnavus' THEN sta2.abundance END) AS ruminococcus_gnavus,\n      MAX(CASE WHEN t2.taxa_name='Akkermansia muciniphila' THEN sta2.abundance END) AS akkermansia_muciniphila\n    FROM participants hp\n    JOIN samples hs ON hs.participant_id = hp.participant_id\n    LEFT JOIN sample_taxa_abundance sta2 ON sta2.sample_id = hs.sample_id\n    LEFT JOIN taxa t2 ON t2.taxa_id = sta2.taxa_id\n    WHERE hp.cohort = 'Healthy'\n      AND hs.sample_id = (\n        SELECT hs2.sample_id\n        FROM samples hs2\n        WHERE hs2.participant_id = hp.participant_id\n        ORDER BY hs2.week_num DESC, hs2.sample_id DESC\n        LIMIT 1\n      )\n    GROUP BY hp.participant_id, hs.sample_id, hs.fecalcal\n  ) y\n) h;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 420,
+    "wires": [
+      [
+        "0a7bcfdd788dce04"
+      ]
+    ]
+  },
+  {
+    "id": "0a7bcfdd788dce04",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL compare",
+    "x": 560,
+    "y": 420,
+    "wires": [
+      [
+        "dd81d66a7f27fc98"
+      ]
+    ]
+  },
+  {
+    "id": "dd81d66a7f27fc98",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 compare JSON",
+    "func": "const row = Array.isArray(msg.payload) ? msg.payload[0] : null;\nif (!row) {\n    msg.statusCode = 404;\n    msg.payload = { error: \"找不到比對資料\" };\n    msg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n    return msg;\n}\nconst rows = [\n    { metric: \"fecalcal\", patient: Number(row.fecalcal || 0), healthy_avg: Number(row.avg_fecalcal || 0), delta: Number(row.fecalcal || 0) - Number(row.avg_fecalcal || 0) },\n    { metric: \"Bacteroides vulgatus\", patient: Number(row.bacteroides_vulgatus || 0), healthy_avg: Number(row.avg_bacteroides_vulgatus || 0), delta: Number(row.bacteroides_vulgatus || 0) - Number(row.avg_bacteroides_vulgatus || 0) },\n    { metric: \"Faecalibacterium prausnitzii\", patient: Number(row.faecalibacterium_prausnitzii || 0), healthy_avg: Number(row.avg_faecalibacterium_prausnitzii || 0), delta: Number(row.faecalibacterium_prausnitzii || 0) - Number(row.avg_faecalibacterium_prausnitzii || 0) },\n    { metric: \"Escherichia coli\", patient: Number(row.escherichia_coli || 0), healthy_avg: Number(row.avg_escherichia_coli || 0), delta: Number(row.escherichia_coli || 0) - Number(row.avg_escherichia_coli || 0) },\n    { metric: \"Ruminococcus gnavus\", patient: Number(row.ruminococcus_gnavus || 0), healthy_avg: Number(row.avg_ruminococcus_gnavus || 0), delta: Number(row.ruminococcus_gnavus || 0) - Number(row.avg_ruminococcus_gnavus || 0) },\n    { metric: \"Akkermansia muciniphila\", patient: Number(row.akkermansia_muciniphila || 0), healthy_avg: Number(row.avg_akkermansia_muciniphila || 0), delta: Number(row.akkermansia_muciniphila || 0) - Number(row.avg_akkermansia_muciniphila || 0) }\n];\nmsg.payload = { rows };\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 420,
+    "wires": [
+      [
+        "d8d6370899454341"
+      ]
+    ]
+  },
+  {
+    "id": "d8d6370899454341",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 compare",
+    "statusCode": "",
+    "headers": {},
+    "x": 1020,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "59f8a75cfa5f1efa",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET diet",
+    "url": "/api/participant/:participantId/diet",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 480,
+    "wires": [
+      [
+        "cd17902e37191399"
+      ]
+    ]
+  },
+  {
+    "id": "cd17902e37191399",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 diet SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nconst q = (msg.req && msg.req.query) || {};\nmsg.fiber = Number(q.fiber || 0);\nmsg.protein = Number(q.protein || 0);\nmsg.fat = Number(q.fat || 0);\nmsg.topic = `\nSELECT\n  p.participant_id,\n  p.diagnosis,\n  s.external_id,\n  s.week_num,\n  s.fecalcal,\n  ROUND(MAX(CASE WHEN t.taxa_name='Bacteroides vulgatus' THEN sta.abundance END), 6) AS bacteroides_vulgatus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Faecalibacterium prausnitzii' THEN sta.abundance END), 6) AS faecalibacterium_prausnitzii,\n  ROUND(MAX(CASE WHEN t.taxa_name='Escherichia coli' THEN sta.abundance END), 6) AS escherichia_coli,\n  ROUND(MAX(CASE WHEN t.taxa_name='Ruminococcus gnavus' THEN sta.abundance END), 6) AS ruminococcus_gnavus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Akkermansia muciniphila' THEN sta.abundance END), 6) AS akkermansia_muciniphila\nFROM participants p\nJOIN samples s ON s.participant_id = p.participant_id\nLEFT JOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\nLEFT JOIN taxa t ON t.taxa_id = sta.taxa_id\nWHERE p.participant_id = '${participantId}'\n  AND s.sample_id = (\n    SELECT s2.sample_id\n    FROM samples s2\n    WHERE s2.participant_id = p.participant_id\n    ORDER BY s2.week_num DESC, s2.sample_id DESC\n    LIMIT 1\n  )\nGROUP BY p.participant_id, p.diagnosis, s.external_id, s.week_num, s.fecalcal;\n`;\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 480,
+    "wires": [
+      [
+        "2e069e40c67bb5d2"
+      ]
+    ]
+  },
+  {
+    "id": "2e069e40c67bb5d2",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL diet",
+    "x": 560,
+    "y": 480,
+    "wires": [
+      [
+        "d60c2562214dd389"
+      ]
+    ]
+  },
+  {
+    "id": "d60c2562214dd389",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 diet JSON",
+    "func": "function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }\nfunction randRange(min, max){\n    const r = (Math.random() + Math.random()) / 2;\n    return min + (max - min) * r;\n}\nfunction roundTo(v, digits){\n    const p = Math.pow(10, digits || 3);\n    return Math.round(v * p) / p;\n}\nfunction riskFrom(row){\n    const fecalcal = Number(row.fecalcal || 0);\n    const eColi = Number(row.escherichia_coli || 0);\n    const rGnavus = Number(row.ruminococcus_gnavus || 0);\n    const fPraus = Number(row.faecalibacterium_prausnitzii || 0);\n    const akk = Number(row.akkermansia_muciniphila || 0);\n    const riskRaw =\n        0.45 * clamp(fecalcal / 300, 0, 1.3) +\n        0.25 * clamp(eColi / 10, 0, 1.2) +\n        0.10 * clamp(rGnavus / 5, 0, 1.2) +\n        0.12 * (1 - clamp(fPraus / 20, 0, 1)) +\n        0.08 * (1 - clamp(akk / 5, 0, 1));\n    return Math.round(clamp(riskRaw * 100, 0, 100));\n}\nfunction normalAfter(before, fiber, protein, fat){\n    const fiberScore = clamp(Number(fiber || 0) / 80, 0, 1);\n    const proteinScore = clamp(Number(protein || 0) / 30, 0, 1);\n    const fatPenalty = clamp(Number(fat || 0) / 40, 0, 1);\n\n    function better(min, max, benefit){\n        const start = min + (max - min) * clamp(benefit * 0.35, 0, 0.35);\n        return roundTo(randRange(start, max), 3);\n    }\n    function lower(min, max, control){\n        const top = max - (max - min) * clamp(control * 0.45, 0, 0.45);\n        return roundTo(randRange(min, Math.max(min, top)), 3);\n    }\n\n    return {\n        bacteroides_vulgatus: better(2.0, 7.5, fiberScore - fatPenalty * 0.2),\n        faecalibacterium_prausnitzii: better(4.5, 12.0, fiberScore * 0.8 + proteinScore * 0.2),\n        escherichia_coli: lower(0.05, 1.2, fiberScore + (1 - fatPenalty) * 0.5),\n        ruminococcus_gnavus: lower(0.02, 0.8, fiberScore + (1 - fatPenalty) * 0.5),\n        akkermansia_muciniphila: better(1.2, 5.0, fiberScore),\n        fecalcal: roundTo(lower(5, 80, fiberScore + (1 - fatPenalty) * 0.4), 3)\n    };\n}\nconst row = Array.isArray(msg.payload) ? msg.payload[0] : null;\nif (!row) {\n    msg.payload = {\n        before_risk: 0,\n        after_risk: 0,\n        rows: [],\n        advice: '查無可用的飲食模擬資料，請先確認樣本是否已成功匯入。',\n        mode: 'random_normal'\n    };\n    msg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n    return msg;\n}\nconst before = {\n    bacteroides_vulgatus: Number(row.bacteroides_vulgatus || 0),\n    faecalibacterium_prausnitzii: Number(row.faecalibacterium_prausnitzii || 0),\n    escherichia_coli: Number(row.escherichia_coli || 0),\n    ruminococcus_gnavus: Number(row.ruminococcus_gnavus || 0),\n    akkermansia_muciniphila: Number(row.akkermansia_muciniphila || 0),\n    fecalcal: Number(row.fecalcal || 0)\n};\nconst fiber = Number(msg.fiber || 0);\nconst protein = Number(msg.protein || 0);\nconst fat = Number(msg.fat || 0);\nconst after = normalAfter(before, fiber, protein, fat);\nconst beforeRisk = riskFrom(before);\nconst afterRisk = riskFrom(after);\nlet advice = `建議摘要\n`;\nadvice += `1. 這次手動模擬已改成隨機正常值模式，每次按下模擬都會重新產生一組正常範圍內的結果。\n`;\nadvice += `2. 本次模擬輸入：fiber=${fiber}、protein=${protein}、fat=${fat}。\n`;\nadvice += `3. 有益菌會落在較合理的正常區間；風險菌與 fecalcal 會落在較低的正常區間。\n`;\nif (afterRisk < beforeRisk) advice += `4. 本次隨機正常值模擬顯示風險下降，可作為飲食方向參考。`;\nelse if (afterRisk > beforeRisk) advice += `4. 雖然數值仍在正常範圍，但整體風險沒有下降，建議再重新模擬或調整輸入。`;\nelse advice += `4. 本次模擬前後風險接近，建議搭配臨床資料一起判讀。`;\nmsg.payload = {\n    before_risk: beforeRisk,\n    after_risk: afterRisk,\n    mode: 'random_normal',\n    rows: [\n        { metric: 'Bacteroides vulgatus', before: before.bacteroides_vulgatus, after: after.bacteroides_vulgatus },\n        { metric: 'Faecalibacterium prausnitzii', before: before.faecalibacterium_prausnitzii, after: after.faecalibacterium_prausnitzii },\n        { metric: 'Escherichia coli', before: before.escherichia_coli, after: after.escherichia_coli },\n        { metric: 'Ruminococcus gnavus', before: before.ruminococcus_gnavus, after: after.ruminococcus_gnavus },\n        { metric: 'Akkermansia muciniphila', before: before.akkermansia_muciniphila, after: after.akkermansia_muciniphila },\n        { metric: 'fecalcal', before: before.fecalcal, after: after.fecalcal }\n    ],\n    advice\n};\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 480,
+    "wires": [
+      [
+        "270e04e91d6e2a52"
+      ]
+    ]
+  },
+  {
+    "id": "270e04e91d6e2a52",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 diet",
+    "statusCode": "",
+    "headers": {},
+    "x": 1020,
+    "y": 480,
+    "wires": []
+  },
+  {
+    "id": "a307e2e2e7f67bc9",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET intervention",
+    "url": "/api/participant/:participantId/intervention",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 140,
+    "y": 540,
+    "wires": [
+      [
+        "bc13210c3c117caf"
+      ]
+    ]
+  },
+  {
+    "id": "bc13210c3c117caf",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "組 intervention SQL",
+    "func": "const participantId = String((msg.req && msg.req.params && msg.req.params.participantId) || 'DEMO01').replace(/[^A-Za-z0-9]/g, '');\nmsg.topic = `\nSELECT\n  p.participant_id,\n  p.diagnosis,\n  p.cohort,\n  s.sample_id,\n  s.external_id,\n  s.week_num,\n  s.fecalcal,\n  ROUND(MAX(CASE WHEN t.taxa_name='Bacteroides vulgatus' THEN sta.abundance END), 6) AS bacteroides_vulgatus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Faecalibacterium prausnitzii' THEN sta.abundance END), 6) AS faecalibacterium_prausnitzii,\n  ROUND(MAX(CASE WHEN t.taxa_name='Escherichia coli' THEN sta.abundance END), 6) AS escherichia_coli,\n  ROUND(MAX(CASE WHEN t.taxa_name='Ruminococcus gnavus' THEN sta.abundance END), 6) AS ruminococcus_gnavus,\n  ROUND(MAX(CASE WHEN t.taxa_name='Akkermansia muciniphila' THEN sta.abundance END), 6) AS akkermansia_muciniphila\nFROM participants p\nJOIN samples s ON s.participant_id = p.participant_id\nLEFT JOIN sample_taxa_abundance sta ON sta.sample_id = s.sample_id\nLEFT JOIN taxa t ON t.taxa_id = sta.taxa_id\nWHERE p.participant_id = '${participantId}'\n  AND s.sample_id = (\n    SELECT s2.sample_id\n    FROM samples s2\n    WHERE s2.participant_id = p.participant_id\n    ORDER BY s2.week_num DESC, s2.sample_id DESC\n    LIMIT 1\n  )\nGROUP BY p.participant_id, p.diagnosis, p.cohort, s.sample_id, s.external_id, s.week_num, s.fecalcal;\n`;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 540,
+    "wires": [
+      [
+        "3bf4cf07cb958bd5"
+      ]
+    ]
+  },
+  {
+    "id": "3bf4cf07cb958bd5",
+    "type": "mysql",
+    "z": "460c5265732bd466",
+    "mydb": "61235fe8ed09c1fd",
+    "name": "MySQL intervention",
+    "x": 570,
+    "y": 540,
+    "wires": [
+      [
+        "11c4193021bc2b65"
+      ]
+    ]
+  },
+  {
+    "id": "11c4193021bc2b65",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "格式化 intervention JSON",
+    "func": "function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }\nfunction riskFrom(row){\n    const fecalcal = Number(row.fecalcal || 0);\n    const eColi = Number(row.escherichia_coli || 0);\n    const rGnavus = Number(row.ruminococcus_gnavus || 0);\n    const fPraus = Number(row.faecalibacterium_prausnitzii || 0);\n    const akk = Number(row.akkermansia_muciniphila || 0);\n    const riskRaw =\n        0.45 * clamp(fecalcal / 300, 0, 1.3) +\n        0.25 * clamp(eColi / 10, 0, 1.2) +\n        0.10 * clamp(rGnavus / 5, 0, 1.2) +\n        0.12 * (1 - clamp(fPraus / 20, 0, 1)) +\n        0.08 * (1 - clamp(akk / 5, 0, 1));\n    return Math.round(clamp(riskRaw * 100, 0, 100));\n}\nfunction applyDiet(before, fiber, protein, fat){\n    return {\n        bacteroides_vulgatus: clamp(before.bacteroides_vulgatus + fiber * 0.06 - fat * 0.02, 0, 100),\n        faecalibacterium_prausnitzii: clamp(before.faecalibacterium_prausnitzii + fiber * 0.12 + protein * 0.02 - fat * 0.03, 0, 100),\n        escherichia_coli: clamp(before.escherichia_coli + fat * 0.05 - fiber * 0.04, 0, 100),\n        ruminococcus_gnavus: clamp(before.ruminococcus_gnavus + fat * 0.03 - fiber * 0.015, 0, 100),\n        akkermansia_muciniphila: clamp(before.akkermansia_muciniphila + fiber * 0.05 - fat * 0.015, 0, 100),\n        fecalcal: clamp(before.fecalcal + fat * 1.2 - fiber * 1.8, 0, 500)\n    };\n}\nconst row = Array.isArray(msg.payload) ? msg.payload[0] : null;\nif (!row) {\n    msg.payload = {\n        participant_id: null,\n        diagnosis: '-',\n        cohort: '-',\n        sample_id: null,\n        external_id: '-',\n        week_num: 0,\n        alert: { level: 'safe', reason: '查無可用的自動飲食干預資料。' },\n        intervention_required: false,\n        action: '無法判定',\n        message: '目前沒有可用資料，請先確認受試者樣本是否已成功匯入。',\n        suggested_nutrients: { fiber: '-', protein: '-', fat: '-' },\n        before_risk: 0,\n        after_risk: 0,\n        projected_improvement: 0,\n        rows: [],\n        advice: '查無資料，因此無法進行自動飲食干預判定。'\n    };\n    msg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n    return msg;\n}\nconst before = {\n    bacteroides_vulgatus: Number(row.bacteroides_vulgatus || 0),\n    faecalibacterium_prausnitzii: Number(row.faecalibacterium_prausnitzii || 0),\n    escherichia_coli: Number(row.escherichia_coli || 0),\n    ruminococcus_gnavus: Number(row.ruminococcus_gnavus || 0),\n    akkermansia_muciniphila: Number(row.akkermansia_muciniphila || 0),\n    fecalcal: Number(row.fecalcal || 0)\n};\nconst beforeRisk = riskFrom(before);\nlet alertLevel = 'safe';\nlet reason = '目前未達自動飲食干預門檻，維持均衡飲食並定期追蹤。';\nif (before.fecalcal >= 250 || before.escherichia_coli >= 10 || before.ruminococcus_gnavus >= 4) {\n    alertLevel = 'danger';\n    reason = '紅字狀況：發炎指標或風險菌偏高，系統建議立即啟動飲食干預。';\n} else if (before.fecalcal >= 100 || before.escherichia_coli >= 3 || before.ruminococcus_gnavus >= 1.5) {\n    alertLevel = 'warn';\n    reason = '需要注意：指標已偏高，系統建議進行飲食干預。';\n}\nlet suggested = { fiber: 48, protein: 20, fat: 18 };\nif (alertLevel === 'danger') suggested = { fiber: 75, protein: 24, fat: 12 };\nelse if (alertLevel === 'warn') suggested = { fiber: 65, protein: 22, fat: 15 };\nconst after = applyDiet(before, suggested.fiber, suggested.protein, suggested.fat);\nconst afterRisk = riskFrom(after);\nconst interventionRequired = alertLevel !== 'safe';\nlet advice = `建議摘要\n`;\nadvice += `1. 系統判定：${interventionRequired ? '啟動飲食干預' : '持續監測'}。\n`;\nadvice += `2. 建議營養素：fiber=${suggested.fiber}、protein=${suggested.protein}、fat=${suggested.fat}。\n`;\nadvice += `3. 纖維提高有助於提升 Faecalibacterium prausnitzii 與 Akkermansia muciniphila。\n`;\nadvice += `4. 控制脂肪有助於降低 Escherichia coli、Ruminococcus gnavus 與 fecalcal 上升風險。\n`;\nif (interventionRequired && afterRisk < beforeRisk) advice += `5. 依規則式模擬，風險預估可由 ${beforeRisk}% 降到 ${afterRisk}%。`;\nelse if (interventionRequired) advice += `5. 雖已觸發干預，但模擬降幅有限，建議結合醫師與營養師評估。`;\nelse advice += `5. 目前維持追蹤即可，暫不自動啟動飲食干預。`;\n\nmsg.payload = {\n    participant_id: row.participant_id,\n    diagnosis: row.diagnosis,\n    cohort: row.cohort,\n    sample_id: Number(row.sample_id),\n    external_id: row.external_id,\n    week_num: Number(row.week_num || 0),\n    alert: { level: alertLevel, reason },\n    intervention_required: interventionRequired,\n    action: interventionRequired ? '進行飲食干預' : '持續觀察',\n    message: interventionRequired ? '患者屬於需要注意或紅字情況，系統已自動套用飲食干預建議。' : '患者目前未達自動飲食干預條件。',\n    suggested_nutrients: suggested,\n    before_risk: beforeRisk,\n    after_risk: afterRisk,\n    projected_improvement: beforeRisk - afterRisk,\n    rows: [\n        { metric: 'Bacteroides vulgatus', before: before.bacteroides_vulgatus, after: after.bacteroides_vulgatus },\n        { metric: 'Faecalibacterium prausnitzii', before: before.faecalibacterium_prausnitzii, after: after.faecalibacterium_prausnitzii },\n        { metric: 'Escherichia coli', before: before.escherichia_coli, after: after.escherichia_coli },\n        { metric: 'Ruminococcus gnavus', before: before.ruminococcus_gnavus, after: after.ruminococcus_gnavus },\n        { metric: 'Akkermansia muciniphila', before: before.akkermansia_muciniphila, after: after.akkermansia_muciniphila },\n        { metric: 'fecalcal', before: before.fecalcal, after: after.fecalcal }\n    ],\n    advice\n};\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 810,
+    "y": 540,
+    "wires": [
+      [
+        "c7eb63e72e45557b"
+      ]
+    ]
+  },
+  {
+    "id": "c7eb63e72e45557b",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 intervention",
+    "statusCode": "",
+    "headers": {},
+    "x": 1040,
+    "y": 540,
+    "wires": []
+  },
+  {
+    "id": "baff745c1bf715d9",
+    "type": "http in",
+    "z": "460c5265732bd466",
+    "name": "GET health",
+    "url": "/api/health",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 130,
+    "y": 660,
+    "wires": [
+      [
+        "8a52d5fc2412a2a5"
+      ]
+    ]
+  },
+  {
+    "id": "8a52d5fc2412a2a5",
+    "type": "function",
+    "z": "460c5265732bd466",
+    "name": "health JSON",
+    "func": "msg.payload = {\n    service: \"gut-precision-nodered\",\n    status: \"ok\",\n    schema: \"participants / samples / taxa / sample_taxa_abundance / key_species\",\n    note: \"此版本已對齊 deduplicated HMP2 SQL\"\n};\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 660,
+    "wires": [
+      [
+        "df74fa6eada471dd"
+      ]
+    ]
+  },
+  {
+    "id": "df74fa6eada471dd",
+    "type": "http response",
+    "z": "460c5265732bd466",
+    "name": "回傳 health",
+    "statusCode": "",
+    "headers": {},
+    "x": 550,
+    "y": 660,
+    "wires": []
+  },
+  {
+    "id": "61235fe8ed09c1fd",
+    "type": "MySQLdatabase",
+    "name": "",
+    "host": "127.0.0.1",
+    "port": "3306",
+    "db": "gut_precision_medicine_demo",
+    "tz": "",
+    "charset": "UTF8"
+  },
+  {
+    "id": "67d71e55ae922d4a",
+    "type": "global-config",
+    "env": [],
+    "modules": {
+      "node-red-node-mysql": "3.0.0"
+    }
+  }
+]

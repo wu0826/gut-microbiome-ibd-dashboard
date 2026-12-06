@@ -1,0 +1,5 @@
+.env
+node_modules/
+flows_cred.json
+*_cred.json
+*_full_import*.sql
